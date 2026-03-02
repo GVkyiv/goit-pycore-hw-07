@@ -128,6 +128,13 @@ class AddressBook(UserDict):
         if name in self.data:
             del self.data[name]
 
+    @staticmethod
+    def _get_birthday_for_year(birthday: date, year: int) -> date:
+        try:
+            return birthday.replace(year=year)
+        except ValueError:
+            return date(year, 2, 28)
+
     def get_upcoming_birthdays(self) -> list[dict[str, str]]:
         """
         Повертає список людей, яких треба привітати протягом наступних 7 днів.
@@ -143,11 +150,13 @@ class AddressBook(UserDict):
                 continue
 
             # День народження цього року (тільки день/місяць, рік = поточний)
-            birthday_this_year = record.birthday.value.replace(year=today.year)
+            birthday_this_year = self._get_birthday_for_year(record.birthday.value, today.year)
 
             # Якщо вже минув у цьому році — беремо наступний рік
             if birthday_this_year < today:
-                birthday_this_year = birthday_this_year.replace(year=today.year + 1)
+                birthday_this_year = self._get_birthday_for_year(
+                    record.birthday.value, today.year + 1
+                )
 
             # Скільки днів залишилось до ДН
             days_until_birthday = (birthday_this_year - today).days
@@ -345,3 +354,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
